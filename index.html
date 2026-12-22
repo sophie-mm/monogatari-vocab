@@ -76,7 +76,7 @@ function show(i){
  });
  document.querySelectorAll('#list button').forEach((b,j)=>b.classList.toggle('cur',j===i));
 }
-function seekSet(i,play=true){show(i);audio.currentTime=TIMING[i].start;if(play)audio.play()}
+function seekSet(i,play=true){show(i);audio.currentTime=Math.max(0,TIMING[i].start-0.35);if(play)audio.play()}
 async function loadBlock(bi,restore=false){
  const b=BLOCKS[bi];const d=await (await fetch(b.data)).json();SETS=d.sets;TIMING=d.timing;
  $('enLabel').textContent='ENGLISH '+b.voice;
@@ -103,7 +103,7 @@ audio.ontimeupdate=()=>{
  const t=audio.currentTime;
  let i=TIMING.findIndex((x,j)=>t>=x.start&&(j===TIMING.length-1||t<TIMING[j+1].start));
  if(i<0)i=0;
- if(repeat&&t>=TIMING[cur].end){audio.currentTime=TIMING[cur].start;return}
+ if(repeat&&t>=TIMING[cur].end){audio.currentTime=Math.max(0,TIMING[cur].start-0.35);return}
  if(i!==cur)show(i);
  const tm=TIMING[cur];
  $('secStage').classList.toggle('active',!!tm.stage&&t>=tm.stage&&t<tm.en);
