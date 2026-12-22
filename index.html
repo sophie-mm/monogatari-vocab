@@ -94,7 +94,7 @@ $('blockSel').onchange=e=>{audio.pause();loadBlock(+e.target.value)};
 $('play').onclick=()=>{if(audio.paused){audio.play()}else{audio.pause()}};
 audio.onplay=()=>$('play').textContent='⏸ 一時停止';
 audio.onpause=()=>$('play').textContent='▶ 再生';
-$('prev').onclick=()=>seekSet(Math.max(0,cur-1));
+$('prev').onclick=()=>{const t=audio.currentTime;if(t-TIMING[cur].start>3)seekSet(cur);else seekSet(Math.max(0,cur-1))};
 $('next').onclick=()=>seekSet(Math.min(SETS.length-1,cur+1));
 $('repeat').onclick=e=>{repeat=!repeat;e.target.textContent=repeat?'↻ リピート中':'↻ このセット'};
 $('skipJp').onclick=()=>{if(cur<SETS.length-1)seekSet(cur+1)};
