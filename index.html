@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>物語で覚える語彙</title><link rel="icon" href="favicon-32.png"><link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;color:#eaf6ff;background:radial-gradient(1200px 600px at 20% -10%,#1b3a6b 0,transparent 60%),radial-gradient(1000px 500px at 90% 110%,#3a1b5e 0,transparent 55%),linear-gradient(160deg,#050b1a,#0a1230 60%,#070a1c);min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 120px}
+h1{font-size:20px;letter-spacing:.12em;color:#9be7ff;text-shadow:0 0 18px rgba(80,200,255,.55)}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(140,220,255,.28);border-radius:20px;padding:22px;backdrop-filter:blur(14px);box-shadow:0 0 40px rgba(60,160,255,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+.no{font-family:ui-monospace,Menlo,monospace;font-size:34px;color:#7df0ff;text-shadow:0 0 16px rgba(80,220,255,.8)}
+.theme{color:#b9c8ff;font-size:13px;margin:4px 0 14px}
+.sec{padding:12px 14px;border-radius:14px;margin:10px 0;line-height:1.75;font-size:19px;transition:background .3s,box-shadow .3s}
+.sec .label{font-size:11px;letter-spacing:.2em;color:#8fd8ff;display:block;margin-bottom:4px}
+.sec.active{background:rgba(90,200,255,.13);box-shadow:0 0 0 1px rgba(120,225,255,.45),0 0 24px rgba(80,200,255,.25)}
+.jp{font-size:16px;color:#dbe9ff}
+.tap{cursor:pointer;border-bottom:1px dotted rgba(160,230,255,.8)}
+.bar{height:6px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:16px 0}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#37d5ff,#b07dff);box-shadow:0 0 12px rgba(90,210,255,.9)}
+.controls{position:fixed;left:0;right:0;bottom:0;padding:14px;background:rgba(5,10,28,.82);backdrop-filter:blur(16px);border-top:1px solid rgba(140,220,255,.25)}
+.controls .inner{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{background:rgba(120,210,255,.12);color:#eaf6ff;border:1px solid rgba(140,220,255,.45);border-radius:99px;padding:10px 18px;font-size:15px;cursor:pointer}
+button:hover{background:rgba(120,210,255,.25)}
+#play{font-size:20px;padding:12px 30px;background:linear-gradient(90deg,rgba(55,213,255,.35),rgba(176,125,255,.35))}
+select{background:#0a1230;color:#eaf6ff;border:1px solid rgba(140,220,255,.45);border-radius:99px;padding:9px}
+#popup{position:fixed;inset:auto 16px 110px 16px;max-width:520px;margin:0 auto;background:rgba(10,20,48,.94);border:1px solid rgba(140,220,255,.5);border-radius:18px;padding:18px;display:none;box-shadow:0 0 40px rgba(60,160,255,.35);z-index:5}
+#popup .w{font-size:24px;color:#7df0ff}#popup .cat{font-size:12px;color:#b9c8ff}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:18px}
+.list button{padding:8px 4px;font-family:ui-monospace,monospace}
+.list button.cur{border-color:#7df0ff;color:#7df0ff;box-shadow:0 0 14px rgba(80,220,255,.5)}
+</style></head><body>
+<div class="wrap"><h1>物語で覚える語彙</h1><div style="margin:10px 0"><select id="blockSel" style="font-size:16px;padding:10px 16px"></select></div>
+<div class="card">
+<div class="no" id="no">No.1</div><div class="theme" id="theme"></div>
+<div class="sec" id="secStage" style="display:none"><span class="label">ト書き STELLA</span><span id="stage"></span></div>
+<div class="sec" id="secEn"><span class="label" id="enLabel">ENGLISH</span><span id="en"></span></div>
+<div class="sec jp" id="secJp"><span class="label">訳 GRACE</span><span id="jp"></span></div>
+<div class="bar"><i id="prog"></i></div>
+<div id="time" style="font-family:ui-monospace,monospace;color:#9be7ff"></div>
+</div>
+<div class="list" id="list"></div>
+</div>
+<div id="popup"><div class="w" id="pw"></div><div id="pm"></div><div class="cat" id="pc"></div><button onclick="document.getElementById('popup').style.display='none'">閉じる</button></div>
+<div class="controls"><div class="inner">
+<button id="prev">⏮ 前</button><button id="play">▶ 再生</button><button id="next">次 ⏭</button>
+<button id="repeat">↻ このセット</button><button id="skipJp">訳を飛ばす</button>
+<select id="speed"><option value="0.8">0.8x</option><option value="1" selected>1.0x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select>
+</div></div>
+<audio id="audio" src="セットNo1-100_音源_2026-12-22_v1.mp3" preload="metadata"></audio>
+<script>
+const const BLOCKS=[{"label": "No.1〜100", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No001-100.mp3", "voice": "SAM", "data": "data/block-01.json"}, {"label": "No.101〜200", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No101-200.mp3", "voice": "CHRIS", "data": "data/block-02.json"}, {"label": "No.201〜300", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No201-300.mp3", "voice": "COLE", "data": "data/block-03.json"}, {"label": "No.301〜400", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No301-400.mp3", "voice": "RYAN", "data": "data/block-04.json"}, {"label": "No.401〜500", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No401-500.mp3", "voice": "SAM", "data": "data/block-05.json"}, {"label": "No.501〜600", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No501-600.mp3", "voice": "CHRIS", "data": "data/block-06.json"}, {"label": "No.601〜700", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No601-700.mp3", "voice": "COLE", "data": "data/block-07.json"}, {"label": "No.701〜800", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No701-800.mp3", "voice": "RYAN", "data": "data/block-08.json"}, {"label": "No.801〜900", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No801-900.mp3", "voice": "SAM", "data": "data/block-09.json"}, {"label": "No.901〜1000", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No901-1000.mp3", "voice": "CHRIS", "data": "data/block-10.json"}, {"label": "No.1001〜1100", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No1001-1100.mp3", "voice": "COLE", "data": "data/block-11.json"}, {"label": "No.1101〜1200", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No1101-1200.mp3", "voice": "RYAN", "data": "data/block-12.json"}, {"label": "No.1201〜1300", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No1201-1300.mp3", "voice": "SAM", "data": "data/block-13.json"}, {"label": "No.1301〜1400", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No1301-1400.mp3", "voice": "CHRIS", "data": "data/block-14.json"}, {"label": "No.1401〜1500", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No1401-1500.mp3", "voice": "COLE", "data": "data/block-15.json"}, {"label": "No.1501〜1600", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No1501-1600.mp3", "voice": "RYAN", "data": "data/block-16.json"}, {"label": "No.1601〜1700", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No1601-1700.mp3", "voice": "SAM", "data": "data/block-17.json"}, {"label": "No.1701〜1800", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No1701-1800.mp3", "voice": "CHRIS", "data": "data/block-18.json"}, {"label": "No.1801〜1900", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No1801-1900.mp3", "voice": "COLE", "data": "data/block-19.json"}, {"label": "No.1901〜2000", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No1901-2000.mp3", "voice": "RYAN", "data": "data/block-20.json"}, {"label": "No.2001〜2100", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No2001-2100.mp3", "voice": "SAM", "data": "data/block-21.json"}, {"label": "No.2101〜2200", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No2101-2200.mp3", "voice": "CHRIS", "data": "data/block-22.json"}, {"label": "No.2201〜2300", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No2201-2300.mp3", "voice": "COLE", "data": "data/block-23.json"}, {"label": "No.2301〜2400", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No2301-2400.mp3", "voice": "RYAN", "data": "data/block-24.json"}, {"label": "No.2401〜2500", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No2401-2500.mp3", "voice": "SAM", "data": "data/block-25.json"}, {"label": "No.2501〜2600", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No2501-2600.mp3", "voice": "CHRIS", "data": "data/block-26.json"}, {"label": "No.2601〜2676", "audio": "https://github.com/sophie-mm/monogatari-vocab/releases/download/v1/audio-No2601-2676.mp3", "voice": "COLE", "data": "data/block-27.json"}];
+const audio=document.getElementById('audio');let cur=0,repeat=false,SETS=[],TIMING=[];
+const $=id=>document.getElementById(id);
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function wrap(text,words){
+ let out=esc(text);
+ const sorted=[...words].sort((a,b)=>b.w.length-a.w.length);
+ for(const wd of sorted){
+   const stem=wd.w.replace(/e$/,'');
+   const re=new RegExp('\b('+stem+'[a-z]*)\b','gi');
+   out=out.replace(re,'<span class="tap" data-w="'+esc(wd.w)+'">$1</span>');
+ }
+ return out;
+}
+function show(i){
+ cur=i;const s=SETS[i];
+ $('no').textContent='No.'+s.no+'  '+s.centre;
+ $('theme').textContent=s.theme||'';
+ if(s.stage){$('secStage').style.display='';$('stage').innerHTML=wrap(s.stage,s.words)}else{$('secStage').style.display='none'}
+ $('en').innerHTML=wrap(s.en,s.words);
+ $('jp').textContent=s.jp;
+ document.querySelectorAll('.tap').forEach(el=>el.onclick=()=>{
+   const wd=s.words.find(x=>x.w===el.dataset.w);if(!wd)return;
+   $('pw').textContent=wd.w;$('pm').textContent=wd.mean;
+   $('pc').textContent=wd.role+' / '+wd.cat+' / '+wd.level;
+   $('popup').style.display='block';
+ });
+ document.querySelectorAll('#list button').forEach((b,j)=>b.classList.toggle('cur',j===i));
+}
+function seekSet(i,play=true){show(i);audio.currentTime=TIMING[i].start;if(play)audio.play()}
+async function loadBlock(bi,restore=false){
+ const b=BLOCKS[bi];const d=await (await fetch(b.data)).json();SETS=d.sets;TIMING=d.timing;
+ $('enLabel').textContent='ENGLISH '+b.voice;
+ $('list').innerHTML=SETS.map((s,i)=>'<button data-i="'+i+'">'+s.no+'</button>').join('');
+ document.querySelectorAll('#list button').forEach(btn=>btn.onclick=()=>seekSet(+btn.dataset.i));
+ audio.src=b.audio;audio.load();
+ show(0);
+ if(restore){
+   const saved=JSON.parse(localStorage.getItem('eiken_audio_pos_all')||'null');
+   if(saved&&saved.block===bi){audio.onloadedmetadata=()=>{audio.currentTime=saved.pos;const i=TIMING.findIndex((x,j)=>saved.pos>=x.start&&(j===TIMING.length-1||saved.pos<TIMING[j+1].start));if(i>=0)show(i)}}
+ }
+}
+$('blockSel').innerHTML=BLOCKS.map((b,i)=>'<option value="'+i+'">'+b.label+'</option>').join('');
+$('blockSel').onchange=e=>{audio.pause();loadBlock(+e.target.value)};
+$('play').onclick=()=>{if(audio.paused){audio.play()}else{audio.pause()}};
+audio.onplay=()=>$('play').textContent='⏸ 一時停止';
+audio.onpause=()=>$('play').textContent='▶ 再生';
+$('prev').onclick=()=>seekSet(Math.max(0,cur-1));
+$('next').onclick=()=>seekSet(Math.min(SETS.length-1,cur+1));
+$('repeat').onclick=e=>{repeat=!repeat;e.target.textContent=repeat?'↻ リピート中':'↻ このセット'};
+$('skipJp').onclick=()=>{if(cur<SETS.length-1)seekSet(cur+1)};
+$('speed').onchange=e=>audio.playbackRate=+e.target.value;
+audio.ontimeupdate=()=>{
+ const t=audio.currentTime;
+ let i=TIMING.findIndex((x,j)=>t>=x.start&&(j===TIMING.length-1||t<TIMING[j+1].start));
+ if(i<0)i=0;
+ if(repeat&&t>=TIMING[cur].end){audio.currentTime=TIMING[cur].start;return}
+ if(i!==cur)show(i);
+ const tm=TIMING[cur];
+ $('secStage').classList.toggle('active',!!tm.stage&&t>=tm.stage&&t<tm.en);
+ $('secEn').classList.toggle('active',t>=tm.en&&t<tm.jp);
+ $('secJp').classList.toggle('active',t>=tm.jp&&t<tm.end);
+ $('prog').style.width=((t-tm.start)/(tm.end-tm.start)*100)+'%';
+ $('time').textContent='No.'+SETS[cur].no+' / '+Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+ localStorage.setItem('eiken_audio_pos_all',JSON.stringify({block:+$('blockSel').value,pos:t}));
+};
+loadBlock(0,true);
+</script></body></html>
