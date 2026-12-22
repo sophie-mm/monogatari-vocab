@@ -90,7 +90,7 @@ async function loadBlock(bi,restore=false){
  }
 }
 $('blockSel').innerHTML=BLOCKS.map((b,i)=>'<option value="'+i+'">'+b.label+'</option>').join('');
-$('blockSel').onchange=e=>{audio.pause();loadBlock(+e.target.value)};
+$('blockSel').onchange=async e=>{const wasPlaying=!audio.paused;audio.pause();await loadBlock(+e.target.value);seekSet(0,wasPlaying)};
 $('play').onclick=()=>{if(audio.paused){audio.play()}else{audio.pause()}};
 audio.onplay=()=>$('play').textContent='⏸ 一時停止';
 audio.onpause=()=>$('play').textContent='▶ 再生';
